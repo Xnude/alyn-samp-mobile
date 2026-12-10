@@ -1,6 +1,5 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
+// NOTE: Firebase (google-services + crashlytics) was removed - this repo has no google-services.json, so those plugins are not applied.
 plugins {
     id "com.android.application" apply false
-    id "com.google.gms.google-services" apply false
-    id "com.google.firebase.crashlytics" apply false
 }

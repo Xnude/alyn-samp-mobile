@@ -1,0 +1,35 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+*.idb
+
+# GTA:SA game files (Rockstar, copyrighted) — NEVER commit these.
+# Add them locally from your own GTA:SA Android 2.10 installation.
+app/src/main/jniLibs/*/libGTASA.so
+app/src/main/assets/data/
+app/src/main/assets/Text/
+app/src/main/assets/Fonts/
+app/src/main/assets/audio/
+app/src/main/assets/Textures/
+app/src/main/assets/images/RockstarIntro.png
+app/src/main/assets/images/23F3A6.png
+app/src/main/assets/images/23F3A7.png
+app/src/main/assets/images/25C5D0.png
+app/src/main/assets/images/728EBC.png
+app/src/main/assets/images/728EBD.png
+app/src/main/assets/images/728EC0.png
+app/src/main/assets/images/728EC1.png
+app/src/main/assets/images/728EC2.png
+app/src/main/assets/images/728EC3.png

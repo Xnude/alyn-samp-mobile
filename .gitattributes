@@ -1,0 +1,4 @@
+# Force LF line endings for shell scripts and Gradle wrapper (CRLF breaks the shebang on Linux CI)
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf

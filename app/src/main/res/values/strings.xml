@@ -69,4 +69,10 @@
     <string name="_0">0%</string>
     <string name="none">none</string>
     <string name="_0_mb_0_mb">0 MB / 0 MB</string>
+    <string name="ios_section_game">Game</string>
+    <string name="ios_section_display">Display</string>
+    <string name="ios_section_chat">Chat</string>
+    <string name="ios_section_mods">Script loaders</string>
+    <string name="ios_loading">Loading…</string>
+    <string name="ios_font_size">Font size</string>
 </resources>

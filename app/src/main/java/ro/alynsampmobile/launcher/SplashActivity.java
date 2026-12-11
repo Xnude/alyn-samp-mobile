@@ -191,7 +191,20 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                 new Handler().postDelayed(() -> bindService(new Intent(this, UpdateService.class), mConnection, Context.BIND_AUTO_CREATE), 2500);
             });
 
+            MaterialButton skip = view.findViewById(R.id.skip_button);
+            skip.setOnClickListener(v -> {
+                // Pasang data sendiri: tanpa download, langsung ke menu.
+                // Player menyalin libGTASA.so + data GTA SA 2.10 ke
+                // Android/data/ro.alynsampmobile.game/files/
+                getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putString("files_type", "external").apply();
+                dismissDialog();
+                startMain();
+            });
+
             filesSelectionDialog.show();
+        } else if (getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getString("files_type", "none").equals("external")) {
+            // Data dipasang sendiri dari luar: lewati cek update/download, langsung ke menu.
+            startMain();
         } else {
             new Handler().postDelayed(() -> bindService(new Intent(this, UpdateService.class), mConnection, Context.BIND_AUTO_CREATE), 2500);
         }
@@ -307,7 +320,11 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                 Log.i("SplashActivity", "gameStatus = " + gameStatus);
 
                 if (!Utils.appStatus()) {
-                    Utils.showAppStatusWarning(SplashActivity.this);
+                    // Server update down: jangan blokir menu, kasih jalan lanjut.
+                    new AlertDialog.Builder(SplashActivity.this).setTitle("Status:")
+                            .setMessage("App server is down, make sure you have the latest version of the client. If the problem persists, contact the developer.")
+                            .setPositiveButton("Lanjut ke Menu", (dialog, which) -> startMain())
+                            .setCancelable(false).show();
                 } else {
                     if (gameStatus == UpdateActivity.GameStatus.GameUpdateRequired && !Utils.isTester(SplashActivity.this)) {
                         try {
@@ -320,7 +337,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                                         finish();*/
                                         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(Utils.web));
                                         startActivity(intent);
-                                    }).setCancelable(false).show();
+                                    }).setNegativeButton("Lanjut ke Menu", (dialog, which) -> startMain()).setCancelable(false).show();
                         } catch (Exception e) {
                             e.printStackTrace();
                         }

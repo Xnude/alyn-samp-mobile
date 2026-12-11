@@ -58,4 +58,18 @@
         app:layout_constraintStart_toEndOf="@id/lite_button"
         app:layout_constraintTop_toBottomOf="@id/divider" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/skip_button"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/_10sdp"
+        android:fontFamily="@font/gotham"
+        android:maxLines="1"
+        android:text="PASANG DATA SENDIRI"
+        android:textSize="@dimen/_10ssp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/lite_button" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -568,7 +568,11 @@ public class Utils {
     }
 
     public static String getStringOutputByURL(final String url) throws IOException {
-        OkHttpClient client = new OkHttpClient();
+        // Timeout pendek: kalau server update down, gagal cepat, jangan gantung splash.
+        OkHttpClient client = new OkHttpClient.Builder()
+                .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+                .build();
         Request request = new Request.Builder()
                 .url(url)
                 .build();

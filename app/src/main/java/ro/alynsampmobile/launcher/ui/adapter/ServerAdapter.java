@@ -165,11 +165,9 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
                     return;
                 }
 
-                if (!Utils.appStatus()) {
-                    dialog.dismiss();
-                    Utils.showAppStatusWarning(activity);
-                    return;
-                }
+                // appStatus check dilewati: server update author down, dan
+                // status server itu tidak boleh memblokir connect ke server
+                // SA-MP manapun (cek banned di bawah tetap jalan, fail-open).
 
                 if (nickname_input_text.getText().toString().isEmpty()) {
                     Toast.makeText(activity, "Please set nickname.", Toast.LENGTH_LONG).show();

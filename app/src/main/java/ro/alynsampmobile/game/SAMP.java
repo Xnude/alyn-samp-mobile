@@ -15,7 +15,6 @@ import java.io.File;
 import java.util.Objects;
 
 import ro.alynsampmobile.game.ui.UI;
-import ro.alynsampmobile.launcher.utils.SignatureChecker;
 
 @Obfuscate
 public class SAMP extends GTASA {
@@ -27,7 +26,7 @@ public class SAMP extends GTASA {
 
     private native boolean multiTouchEvent4Ex(int action, int count, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3);
 
-    private void loadLibraries() {
+    private boolean loadLibraries() {
         Log.i(TAG, "**** Loading libraries");
 
         // check if arch is arm32 and load ImmEmulatorJ
@@ -39,8 +38,25 @@ public class SAMP extends GTASA {
             System.loadLibrary("ImmEmulatorJ");
         }
 
-        System.loadLibrary("GTASA");
+        // libGTASA.so: utamakan file yang dipasang player sendiri dari luar
+        // (Android/data/ro.alynsampmobile.game/files/libGTASA.so),
+        // fallback ke .so bawaan APK kalau ada.
+        try {
+            File externalGtasa = new File(getExternalFilesDir(null), "libGTASA.so");
+            if (externalGtasa.exists()) {
+                Log.i(TAG, "Loading libGTASA.so from external files dir");
+                System.load(externalGtasa.getAbsolutePath());
+            } else {
+                System.loadLibrary("GTASA");
+            }
+        } catch (UnsatisfiedLinkError e) {
+            Log.e(TAG, "libGTASA.so not found: " + e.getMessage());
+            Toast.makeText(this, "Data game belum dipasang. Salin libGTASA.so + data GTA SA 2.10 ke Android/data/ro.alynsampmobile.game/files/", Toast.LENGTH_LONG).show();
+            return false;
+        }
+
         System.loadLibrary("Alyn_SAMPMOBILE");
+        return true;
 
 /*
         // new version
@@ -90,7 +106,10 @@ public class SAMP extends GTASA {
             return;
         }
 
-        loadLibraries();
+        if (!loadLibraries()) {
+            finish();
+            return;
+        }
 
         super.onCreate(savedInstanceState);
         Toast.makeText(this, "SA-MP Mobile Started", Toast.LENGTH_LONG).show();
@@ -112,14 +131,10 @@ public class SAMP extends GTASA {
         ui = new UI(this);
         ui.initializeUI();
 
-        // check signature
-        if (!SignatureChecker.isSignatureValid(this, getPackageName())) {
-            Log.e("SplashActivity", "No remake idiot!");
-            finish();
-            return;
-        } else {
-            Log.i("SplashActivity", "Using original client!");
-        }
+        // Signature check author dilewati: build komunitas tidak mungkin cocok
+        // dengan signature release author, dan tanpa ini game tidak akan pernah
+        // jalan dari APK hasil build sendiri. Branding/copyright Alyn tetap.
+        Log.i("SplashActivity", "Community build: author signature check skipped.");
 
         String gameDir = getExternalFilesDir(null).toString().concat("/");
         Log.i(TAG, "Game directory: " + gameDir);

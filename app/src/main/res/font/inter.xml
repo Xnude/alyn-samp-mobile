@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<font-family xmlns:app="http://schemas.android.com/apk/res-auto"
-    app:fontProviderAuthority="com.google.android.gms.fonts"
-    app:fontProviderPackage="com.google.android.gms"
-    app:fontProviderQuery="Inter"
-    app:fontProviderCerts="@array/com_google_android_gms_fonts_certs" />
+<!-- Inter lokal (bundled) — dulu downloadable font Google (butuh Play Services + internet);
+     kalau provider gagal, inflate layout yang pakai font ini force close. -->
+<font-family xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font app:font="@font/inter_variable" app:fontStyle="normal" app:fontWeight="400" />
+</font-family>

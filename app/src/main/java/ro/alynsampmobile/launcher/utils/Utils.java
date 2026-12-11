@@ -34,6 +34,8 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -59,6 +61,13 @@ public class Utils {
     private static List<PreviewAdapter.PreviewItem> cachedPreviews = null;
     private static List<SupportPageFragment.FAQItem> cachedFaqs = null;
 
+    // Hasil cek server di-cache per sesi: server update sudah down, dan
+    // appStatus()/isTester() dipanggil berkali-kali dari main thread.
+    // Tanpa cache + timeout, tiap panggilan membekukan UI sampai 5 detik
+    // (ANR / force close). Nilainya tidak berubah selama satu sesi.
+    private static Boolean cachedAppStatus = null;
+    private static Boolean cachedIsTester = null;
+
     public enum GPUType {
         NONE,
         DXT,
@@ -69,6 +78,7 @@ public class Utils {
     public static GPUType GPU_TYPE = GPUType.NONE;
 
     public static boolean appStatus() {
+        if (cachedAppStatus != null) return cachedAppStatus;
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Future<Boolean> future = executor.submit(() -> {
             try {
@@ -83,9 +93,11 @@ public class Utils {
 
         boolean status = false;
         try {
-            // Wait for the completion of the thread and get the result.
-            // You might want to specify a timeout to avoid waiting indefinitely.
-            status = future.get(); // You can add a timeout here if necessary
+            // Maksimal 2 detik: server sudah down, jangan bekukan UI.
+            status = future.get(2, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            System.out.println("App status check timed out (server down?), assuming down.");
+            future.cancel(true);
         } catch (InterruptedException | ExecutionException e) {
             System.out.println("2Failed to get app status: " + e.getMessage());
             Thread.currentThread().interrupt(); // Restore interrupted status
@@ -93,6 +105,7 @@ public class Utils {
             executor.shutdown();
         }
 
+        cachedAppStatus = status;
         System.out.println("App server status: " + status);
         return status;
     }
@@ -130,6 +143,7 @@ public class Utils {
     }
 
     public static boolean isTester(Context context) {
+        if (cachedIsTester != null) return cachedIsTester;
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Future<Boolean> result = executor.submit(() -> {
             try {
@@ -151,13 +165,21 @@ public class Utils {
         });
 
         try {
-            boolean isTester = result.get();  // This will block, which might not be ideal.
+            // Maksimal 2 detik: server sudah down, jangan bekukan UI.
+            boolean isTester = result.get(2, TimeUnit.SECONDS);
             if (isTester) {
                 System.out.println("You are a tester!");
             }
+            cachedIsTester = isTester;
             return isTester;
+        } catch (TimeoutException e) {
+            System.out.println("Tester check timed out (server down?), assuming not a tester.");
+            result.cancel(true);
+            cachedIsTester = false;
+            return false;
         } catch (ExecutionException | InterruptedException e) {
             e.printStackTrace();
+            cachedIsTester = false;
             return false;
         } finally {
             executor.shutdown();
